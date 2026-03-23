@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glow Up Studio: Smart Skincare Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glow-pink: #F472B6;
+            --glow-orange: #FB923C;
+            --accent-teal: #2DD4BF;
+            --accent-purple: #A78BFA;
+            --bg-main: #FFF7F7;
+            --card-bg: #FFFFFF;
+            --text-dark: #1F2937;
+            --text-muted: #6B7280;
+        }
+
+        * { font-family: 'Outfit', sans-serif; box-sizing: border-box; margin: 0; padding: 0; }
+        h1, h2, h3, .serif-font { font-family: 'Playfair Display', serif; }
+        body { background-color: var(--bg-main); color: var(--text-dark); }
+
+        .glow-bg {
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(244, 114, 182, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(251, 146, 60, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(45, 212, 191, 0.1) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(167, 139, 250, 0.1) 0px, transparent 50%);
+        }
+
+        .container { max-width: 850px; margin: 0 auto; padding: 0 1.2rem; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 1.8rem;
+            margin-bottom: 1.8rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+            border: 1px solid rgba(255,255,255,0.8);
+            transition: transform 0.3s ease;
+        }
+        .card:hover { transform: translateY(-3px); }
+
+        .btn-glow {
+            background: linear-gradient(135deg, var(--glow-pink), var(--glow-orange));
+            color: white;
+            padding: 14px 24px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(244, 114, 182, 0.3);
+        }
+        .btn-glow:hover { transform: scale(1.02); box-shadow: 0 6px 20px rgba(244, 114, 182, 0.4); }
+
+        .btn-secondary {
+            background: white;
+            color: var(--glow-pink);
+            padding: 12px 20px;
+            border-radius: 50px;
+            border: 2px solid var(--glow-pink);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-secondary:hover { background: var(--glow-pink); color: white; }
+
+        .input-style {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            background: #FAFAFA;
+            transition: border-color 0.2s;
+        }
+        .input-style:focus { outline: none; border-color: var(--glow-pink); background: white; }
+
+        /* Progress */
+        .progress-bar { height: 6px; background: #F3F4F6; border-radius: 3px; margin-bottom: 1.5rem; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-teal), var(--glow-pink)); border-radius: 3px; transition: width 0.5s; }
+
+        /* Product Cards */
+        .product-card {
+            background: white;
+            border: 2px solid #F3F4F6;
+            border-radius: 16px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .product-card.active { border-color: var(--accent-teal); box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.2); }
+        .product-card.bad.active { border-color: var(--glow-pink); box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.2); }
+
+        /* Ingredient Tag */
+        .ing-tag {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .ing-tag:hover { transform: scale(1.05); }
+        .ing-tag.selected { border-color: #333; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+        /* Routine Step */
+        .routine-step {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            background: #F9FAFB;
+            border-radius: 12px;
+            margin-bottom: 0.8rem;
+            border-left: 4px solid var(--accent-teal);
+        }
+
+        /* Dictionary Card */
+        .dict-card {
+            background: linear-gradient(135deg, #F0FDF4, #ECFDF5);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            border: 1px solid #D1FAE5;
+        }
+
+        /* Tab Buttons */
+        .tab-btn {
+            padding: 10px 20px;
+            background: #F3F4F6;
+            border: none;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-muted);
+        }
+        .tab-btn.active { background: linear-gradient(135deg, var(--glow-pink), var(--glow-orange)); color: white; }
+
+        .hidden { display: none; }
+
+        /* Animation */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(244, 114, 182, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(244, 114, 182, 0); }
+        }
+        .pulse-glow { animation: pulse-glow 2s infinite; }
+    </style>
+</head>
+<body class="glow-bg">
+
+    <!-- Header -->
+    <header style="background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(0,0,0,0.05);">
+        <div class="container py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div style="width:36px; height:36px; background: linear-gradient(135deg, var(--glow-pink), var(--glow-orange)); border-radius:10px; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold;">G</div>
+                <h1 style="font-size:1.1rem; font-weight:700; color:#1F2937;">Glow Up Studio</h1>
+            </div>
+            <div style="font-size:0.75rem; font-weight:600; color:white; background: linear-gradient(135deg, var(--glow-pink), var(--glow-orange)); padding: 6px 14px; border-radius: 20px;">Smart Analyzer</div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section style="padding: 3rem 0; text-align: center;">
+        <div class="container">
+            <span style="color: var(--glow-pink); font-weight: 600; font-size: 0.85rem; letter-spacing: 2px;">CHEMISTRY MEETS BEAUTY</span>
+            <h1 class="serif-font" style="font-size: 2.5rem; line-height: 1.2; margin: 0.8rem 0; color: #111;">Smart Skincare <br><i style="color: var(--glow-orange);">Analyzer</i></h1>
+            <p style="color: var(--text-muted); max-width: 450px; margin: 0 auto;">Pahami kimia di balik kulitmu. Analisis tipe kulit, cek kecocokan bahan, dan temukan rutinitas yang tepat.</p>
+        </div>
+    </section>
+
+    <main class="container pb-12">
+        
+        <!-- Identitas -->
+        <div class="card text-center" style="background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,247,247,1));">
+            <div style="width: 75px; height: 75px; background: linear-gradient(135deg, var(--glow-pink), var(--glow-orange)); border-radius: 50%; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; font-weight: bold; box-shadow: 0 8px 25px rgba(244,114,182,0.35);">S</div>
+            <h3 style="font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.15rem; color: #374151;">SIFA MINAH ROHMA TULLAH</h3>
+            <div style="display: inline-block; margin-top: 0.5rem; padding: 5px 16px; background: white; border-radius: 20px; font-size: 0.8rem; border: 1px solid #F3F4F6; box-shadow: 0 2px 8px rgba(0,0,0,0.06); font-weight: 600; color: var(--glow-pink);">Absen 28</div>
+        </div>
+
+        <!-- FITUR 1: Skin Type Analyzer -->
+        <div class="card">
+            <h2 class="serif-font" style="font-size: 1.4rem; margin-bottom: 0.5rem;">Skin Type Analyzer</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.2rem;">Jawab 3 pertanyaan untuk mengetahui kondisi kimia kulitmu.</p>
+            
+            <div class="progress-bar"><div class="progress-fill" id="analyProg" style="width: 10%;"></div></div>
+
+            <div id="analyBox">
+                <p style="font-size: 0.8rem; color: var(--glow-pink); margin-bottom: 0.5rem;">Pertanyaan <span id="analyNum">1</span>/3</p>
+                <h4 style="margin-bottom: 1rem; font-weight: 600;" id="analyQ">Memuat...</h4>
+                <div id="analyOpts"></div>
+            </div>
+
+            <div id="analyRes" class="hidden" style="text-align: center; padding: 1rem 0;">
+                <div style="font-size: 3rem; margin-bottom: 0.8rem;" id="analyIcon">✨</div>
+                <h3 class="serif-font" style="font-size: 1.6rem; color: var(--glow-pink); margin-bottom: 0.5rem;" id="analyTitle">Hasil</h3>
+                <p style="color: #555; margin-bottom: 1rem; background: #F9FAFB; padding: 1rem; border-radius: 12px;" id="analyDesc">Deskripsi</p>
+                <div style="background: #ECFDF5; color: #065F46; padding: 0.8rem; border-radius: 8px; font-size: 0.9rem; text-align: left; border-left: 4px solid var(--accent-teal);" id="analyChemTip">Tips</div>
+            </div>
+        </div>
+
+        <!-- FITUR 2: Ingredient Compatibility Checker (BARU) -->
+        <div class="card">
+            <h2 class="serif-font" style="font-size: 1.4rem; margin-bottom: 0.5rem;">Ingredient Compatibility</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">Cek apakah dua bahan aktif bisa dicampur atau tidak.</p>
+            
+            <div style="margin-bottom: 1rem;">
+                <p style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem;">Pilih 2 Bahan Aktif:</p>
+                <div id="ingList" style="display: flex; flex-wrap: wrap; gap: 0.5rem;"></div>
+            </div>
+
+            <button class="btn-glow" onclick="checkCompatibility()">CEK KECOCOKAN</button>
+
+            <div id="compatRes" class="hidden" style="margin-top: 1.5rem; padding: 1rem; border-radius: 12px; text-align: center;">
+                <div id="compatIcon" style="font-size: 2.5rem;">✅</div>
+                <h4 id="compatTitle" style="font-weight: 700; margin: 0.5rem 0; font-size: 1.1rem;">Status</h4>
+                <p id="compatDesc" style="font-size: 0.9rem; color: #555;">Penjelasan...</p>
+            </div>
+        </div>
+
+        <!-- FITUR 3: pH Safety Calculator -->
+        <div class="card">
+            <h2 class="serif-font" style="font-size: 1.4rem; margin-bottom: 0.5rem;">pH Safety Calculator</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">Cek keamanan produk berdasarkan tingkat keasaman.</p>
+            
+            <div style="display: flex; gap: 1rem; align-items: flex-end; margin-bottom: 1rem;">
+                <div style="flex: 1;">
+                    <label style="font-size: 0.8rem; color: #777; display: block; margin-bottom: 5px;">Nilai pH Produk</label>
+                    <input type="number" id="phVal" placeholder="Contoh: 5.5" step="0.1" min="0" max="14" class="input-style">
+                </div>
+                <button class="btn-glow" style="width: auto; padding: 12px 30px;" onclick="checkPH()">CEK</button>
+            </div>
+
+            <div id="phRes" style="display: none; background: #F3F4F6; padding: 1rem; border-radius: 12px; margin-top: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span id="phStatusText" style="font-weight: 700;">Status</span>
+                    <span id="phEmoji" style="font-size: 1.5rem;">🧪</span>
+                </div>
+                <div style="width: 100%; height: 8px; background: linear-gradient(to right, #EF4444, #FBBF24, #10B981, #3B82F6, #8B5CF6); border-radius: 4px; margin: 1rem 0; position: relative;">
+                    <div id="phMarker" style="width: 14px; height: 14px; background: white; border: 3px solid #333; border-radius: 50%; position: absolute; top: -3px; left: 50%; transition: left 0.5s;"></div>
+                </div>
+                <p style="font-size: 0.85rem; color: #666;" id="phTip">Penjelasan...</p>
+            </div>
+        </div>
+
+        <!-- FITUR 4: Routine Builder (BARU) -->
+        <div class="card">
+            <h2 class="serif-font" style="font-size: 1.4rem; margin-bottom: 0.5rem;">Routine Builder</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">Buat rutinitas skincare berdasarkan tipe kulitmu.</p>
+            
+            <select id="routineType" class="input-style" style="margin-bottom: 1rem;" onchange="buildRoutine()">
+                <option value="">-- Pilih Tipe Kulit --</option>
+                <option value="oily">Berminyak</option>
+                <option value="dry">Kering</option>
+                <option value="sensitive">Sensitif</option>
+                <option value="normal">Normal</option>
+            </select>
+
+            <div id="routineBox" style="display: none;">
+                <h4 style="font-size: 0.9rem; color: var(--glow-pink); margin-bottom: 1rem; font-weight: 600;">Rutinitas Pagi & Malam:</h4>
+                <div id="routineList"></div>
+            </div>
+        </div>
+
+        <!-- FITUR 5: Ingredient Dictionary (BARU) -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 class="serif-font" style="font-size: 1.4rem; margin: 0;">Ingredient Dictionary</h2>
+                <input type="text" id="dictSearch" placeholder="Cari bahan..." class="input-style" style="width: 150px; padding: 8px 12px;" oninput="searchDict()">
+            </div>
+            
+            <div id="dictList"></div>
+        </div>
+
+        <!-- FITUR 6: Product Battle -->
+        <div class="card">
+            <h2 class="serif-font" style="font-size: 1.4rem; margin-bottom: 0.5rem;">Product Battle: pH Showdown</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.2rem;">Bandingkan efek produk pada kulit.</p>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div class="product-card" onclick="selectProduct('good')">
+                    <div style="width: 45px; height: 45px; background: #E0F2FE; border-radius: 50%; margin: 0 auto 0.5rem; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">💧</div>
+                    <h5 style="font-weight: 600; font-size: 0.9rem;">Facial Wash A</h5>
+                    <p style="font-size: 0.75rem; color: var(--text-muted);">pH 5.5</p>
+                    <div style="font-size: 0.7rem; margin-top: 5px; color: var(--accent-teal); font-weight: 600;">Buffered Formula</div>
+                </div>
+                <div class="product-card bad" onclick="selectProduct('bad')">
+                    <div style="width: 45px; height: 45px; background: #FEE2E2; border-radius: 50%; margin: 0 auto 0.5rem; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">🧼</div>
+                    <h5 style="font-weight: 600; font-size: 0.9rem;">Sabun Batang B</h5>
+                    <p style="font-size: 0.75rem; color: var(--text-muted);">pH 9.0</p>
+                    <div style="font-size: 0.7rem; margin-top: 5px; color: #EF4444; font-weight: 600;">Strong Alkaline</div>
+                </div>
+            </div>
+
+            <div id="compareBox" style="background: #FAFAFA; padding: 1rem; border-radius: 12px; text-align: center; min-height: 80px;">
+                <p style="color: #9CA3AF; font-size: 0.9rem;">Pilih produk untuk melihat analisis...</p>
+            </div>
+        </div>
+
+        <!-- FITUR 7: Chemistry Facts -->
+        <div class="card" style="background: linear-gradient(135deg, #F0FDF4, #ECFDF5); border: none;">
+            <h3 style="font-family: 'Outfit', sans-serif; font-weight: 700; margin-bottom: 0.5rem; font-size: 1.1rem;">Lab Fact: Koloid dalam Skincare</h3>
+            <p style="font-size: 0.9rem; line-height: 1.6; color: #374151;">
+                <strong>Moisturizer adalah Koloid Emulsi!</strong> Minyak dan air yang tidak mau bercampur dipaksa bersatu oleh <em>emulsifier</em>. 
+                Tanpa prinsip kimia ini, krim akan terpisah menjadi air dan minyak di dalam botol!
+            </p>
+        </div>
+
+        <!-- FITUR 8: Quiz -->
+        <div class="card">
+            <h2 class="serif-font" style="font-size: 1.4rem; margin-bottom: 1rem;">Knowledge Quiz</h2>
+            
+            <div id="quizBox">
+                <p style="font-weight: 600; margin-bottom: 1rem;" id="qText">Memuat...</p>
+                <div id="qOpts"></div>
+            </div>
+            <div id="quizRes" class="hidden" style="text-align: center;">
+                <div style="font-size: 3rem; margin-bottom: 0.5rem;" id="scoreEmoji">🎉</div>
+                <h3 style="font-size: 1.8rem; color: var(--glow-pink);">Score: <span id="scoreVal">0</span>/3</h3>
+                <p id="scoreMsg" style="margin: 0.8rem 0; color: #555;">-</p>
+                <button class="btn-glow" onclick="resetQuiz()">Ulangi Quiz</button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer style="text-align: center; padding: 2.5rem 0; background: white; border-top: 1px solid #F3F4F6;">
+        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, var(--glow-pink), var(--glow-orange)); border-radius: 50%; margin: 0 auto 0.8rem; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.2rem;">S</div>
+        <h4 style="font-weight: 600; color: #374151;">SIFA MINAH ROHMA TULLAH</h4>
+        <p style="font-size: 0.8rem; color: #9CA3AF; margin-top: 0.3rem;">Absen 28 | Glow Up Studio 2025</p>
+    </footer>
+
+    <script>
+        // ===== DATA =====
+        const ingredients = [
+            { name: "Retinol", color: "#FEE2E2", textColor: "#991B1B", desc: "Anti-aging, mempercepat pergantian sel kulit." },
+            { name: "Vitamin C", color: "#FEF3C7", textColor: "#92400E", desc: "Anti-oksidan, mencerahkan dan melindungi kulit." },
+            { name: "Niacinamide", color: "#DBEAFE", textColor: "#1E40AF", desc: "Mengontrol minyak, memperkuat barrier." },
+            { name: "AHA", color: "#FCE7F3", textColor: "#9D174D", desc: "Eksfoliasi permukaan kulit, mencerahkan." },
+            { name: "BHA", color: "#D1FAE5", textColor: "#065F46", desc: "Eksfoliasi pori dalam, anti-jerawat." },
+            { name: "Hyaluronic Acid", color: "#E0E7FF", textColor: "#3730A3", desc: "Humektan, menarik air ke kulit." },
+            { name: "Benzoyl Peroxide", color: "#FEE2E2", textColor: "#B91C1C", desc: "Antibakteri untuk jerawat aktif." }
+        ];
+
+        const compatibilityRules = {
+            "Retinol-Vitamin C": { safe: false, msg: "Jangan dicampur! Vitamin C (asam) bisa mengurangi efektivitas Retinol. Gunakan saat berbeda (Pagi Vit C, Malam Retinol)." },
+            "Retinol-AHA": { safe: false, msg: "Risiko iritasi tinggi! Keduanya eksfoliasi. Gunakan bergantian hari." },
+            "Retinol-BHA": { safe: false, msg: "Berisiko iritasi. Pilih salah satu untuk rutinitas malam." },
+            "Vitamin C-Niacinamide": { safe: true, msg: "Aman dicampur dalam formula modern! Keduanya saling melengkapi." },
+            "Niacinamide-BHA": { safe: true, msg: "Kombinasi baik untuk kulit berminyak dan berjerawat." },
+            "Hyaluronic Acid-Retinol": { safe: true, msg: "Sangat direkomendasikan! HA mengurangi efek kering dari Retinol." },
+            "Benzoyl Peroxide-Retinol": { safe: false, msg: "Saling menetralkan! Gunakan pada waktu berbeda." }
+        };
+
+        const routineData = {
+            oily: [
+                { step: "1", title: "Cleanser", desc: "Gel cleanser dengan Salicylic Acid", icon: "🧴" },
+                { step: "2", title: "Toner", desc: "Exfoliating toner BHA (2x/minggu)", icon: "💧" },
+                { step: "3", title: "Serum", desc: "Niacinamide 10% untuk kontrol minyak", icon: "✨" },
+                { step: "4", title: "Moisturizer", desc: "Oil-free gel moisturizer", icon: "🧊" },
+                { step: "5", title: "Sunscreen", desc: "SPF 50 (Pagi saja)", icon: "☀️" }
+            ],
+            dry: [
+                { step: "1", title: "Cleanser", desc: "Cream/milk cleanser lembut", icon: "🥛" },
+                { step: "2", title: "Toner", desc: "Hydrating toner dengan HA", icon: "💧" },
+                { step: "3", title: "Serum", desc: "Hyaluronic Acid + Ceramide", icon: "✨" },
+                { step: "4", title: "Moisturizer", desc: "Rich cream dengan shea butter", icon: "🧈" },
+                { step: "5", title: "Sunscreen", desc: "Moisturizing SPF 50", icon: "☀️" }
+            ],
+            sensitive: [
+                { step: "1", title: "Cleanser", desc: "Fragrance-free gentle wash", icon: "🧴" },
+                { step: "2", title: "Toner", desc: "Calming toner (Centella/Aloe)", icon: "🌿" },
+                { step: "3", title: "Serum", desc: "Azelaic Acid atau Panthenol", icon: "✨" },
+                { step: "4", title: "Moisturizer", desc: "Barrier repair cream", icon: "🛡️" },
+                { step: "5", title: "Sunscreen", desc: "Mineral sunscreen (Zinc Oxide)", icon: "☀️" }
+            ],
+            normal: [
+                { step: "1", title: "Cleanser", desc: "pH-balanced gentle cleanser", icon: "🧴" },
+                { step: "2", title: "Toner", desc: "Hydrating toner", icon: "💧" },
+                { step: "3", title: "Serum", desc: "Vitamin C (pagi) / Retinol (malam)", icon: "✨" },
+                { step: "4", title: "Moisturizer", desc: "Lightweight lotion", icon: "🧈" },
+                { step: "5", title: "Sunscreen", desc: "SPF 30-50", icon: "☀️" }
+            ]
+        };
+
+        // ===== 1. SKIN ANALYZER =====
+        const analyData = [
+            { q: "Bagaimana kulitmu 1 jam setelah cuci muka?", o: ["Kencang & kering", "Berminyak di area T", "Nyaman & lembab"], map: [1, 2, 3] },
+            { q: "Seberapa sering kamu berjerawat?", o: ["Jarang sekali", "Sering di area berminyak", "Hanya saat stress"], map: [3, 2, 3] },
+            { q: "Reaksi kulit terhadap produk baru?", o: ["Mudah kemerahan/perih", "Biasanya aman", "Terasa gatal panas"], map: [1, 3, 1] }
+        ];
+        let analyIdx = 0;
+        let analyScore = 0;
+
+        function loadAnalyzer() {
+            let data = analyData[analyIdx];
+            document.getElementById('analyNum').innerText = analyIdx + 1;
+            document.getElementById('analyProg').style.width = ((analyIdx + 1) / 3 * 100) + "%";
+            document.getElementById('analyQ').innerText = data.q;
+            
+            let html = "";
+            data.o.forEach((txt, i) => {
+                html += `<button class="input-style" style="text-align:left; margin-bottom:10px; cursor:pointer;" onclick="nextAnaly(${data.map[i]})">${txt}</button>`;
+            });
+            document.getElementById('analyOpts').innerHTML = html;
+        }
+
+        function nextAnaly(score) {
+            analyScore += score;
+            analyIdx++;
+            if(analyIdx < 3) loadAnalyzer();
+            else showAnalyRes();
+        }
+
+        function showAnalyRes() {
+            document.getElementById('analyBox').classList.add('hidden');
+            document.getElementById('analyRes').classList.remove('hidden');
+            
+            let res = { title: "Normal", icon: "✨", desc: "Kulitmu sehat!", chem: "Pertahankan pH seimbang." };
+            
+            if(analyScore <= 4) {
+                res = { title: "Kering / Sensitif", icon: "🌵", desc: "Kulitmu kurang lipid dan cenderung kehilangan air.", chem: "Gunakan humektan (Glycerin) + Okklusif (Ceramide) untuk barrier." };
+            } else if(analyScore <= 6) {
+                res = { title: "Berminyak", icon: "🛢️", desc: "Kelenjar sebaceous aktif memproduksi sebum berlebih.", chem: "Gunakan Surfaktan ringan & Niacinamide untuk kontrol sebum." };
+            } else {
+                res = { title: "Normal / Kombinasi", icon: "🌿", desc: "Keseimbangan hidrasi dan minyak cukup baik.", chem: "Fokus anti-oksidan (Vitamin C) untuk cegah oksidasi." };
+            }
+
+            document.getElementById('analyTitle').innerText = res.title;
+            document.getElementById('analyIcon').innerText = res.icon;
+            document.getElementById('analyDesc').innerText = res.desc;
+            document.getElementById('analyChemTip').innerText = res.chem;
+        }
+
+        // ===== 2. INGREDIENT COMPATIBILITY =====
+        let selectedIngs = [];
+
+        function loadIngredients() {
+            let html = "";
+            ingredients.forEach(ing => {
+                html += `<span class="ing-tag" style="background:${ing.color}; color:${ing.textColor};" onclick="toggleIng('${ing.name}', this)">${ing.name}</span>`;
+            });
+            document.getElementById('ingList').innerHTML = html;
+        }
+
+        function toggleIng(name, el) {
+            if(selectedIngs.includes(name)) {
+                selectedIngs = selectedIngs.filter(i => i !== name);
+                el.classList.remove('selected');
+            } else {
+                if(selectedIngs.length < 2) {
+                    selectedIngs.push(name);
+                    el.classList.add('selected');
+                } else {
+                    alert("Pilih maksimal 2 bahan!");
+                }
+            }
+        }
+
+        function checkCompatibility() {
+            if(selectedIngs.length !== 2) {
+                alert("Pilih tepat 2 bahan untuk dicek!");
+                return;
+            }
+
+            let key1 = selectedIngs[0] + "-" + selectedIngs[1];
+            let key2 = selectedIngs[1] + "-" + selectedIngs[0];
+            let result = compatibilityRules[key1] || compatibilityRules[key2];
+
+            let box = document.getElementById('compatRes');
+            box.classList.remove('hidden');
+
+            if(result) {
+                box.style.background = result.safe ? "#ECFDF5" : "#FEF2F2";
+                document.getElementById('compatIcon').innerText = result.safe ? "✅" : "⚠️";
+                document.getElementById('compatTitle').innerText = result.safe ? "Aman Dicampur" : "Tidak Direkomendasikan";
+                document.getElementById('compatTitle').style.color = result.safe ? "#065F46" : "#991B1B";
+                document.getElementById('compatDesc').innerText = result.msg;
+            } else {
+                box.style.background = "#F0FDF4";
+                document.getElementById('compatIcon').innerText = "✅";
+                document.getElementById('compatTitle').innerText = "Kemungkinan Aman";
+                document.getElementById('compatTitle').style.color = "#065F46";
+                document.getElementById('compatDesc').innerText = "Tidak ada kontraindikasi umum. Selalu patch test terlebih dahulu!";
+            }
+
+            // Reset selection
+            selectedIngs = [];
+            document.querySelectorAll('.ing-tag').forEach(el => el.classList.remove('selected'));
+        }
+
+        // ===== 3. pH CALCULATOR =====
+        function checkPH() {
+            let val = parseFloat(document.getElementById('phVal').value);
+            if(isNaN(val)) return alert("Masukkan nilai pH!");
+
+            document.getElementById('phRes').style.display = "block";
+            document.getElementById('phMarker').style.left = (val / 14 * 100) + "%";
+
+            let status = "", tip = "", emoji = "";
+            if(val < 4) { status = "Terlalu Asam"; emoji = "⚠️"; tip = "Bahaya iritasi! Hanya untuk peeling profesional."; }
+            else if(val <= 6) { status = "Ideal untuk Kulit"; emoji = "✅"; tip = "Sempurna! Mendukung Acid Mantle kulit."; }
+            else if(val <= 7) { status = "Netral"; emoji = "👍"; tip = "Aman, tapi kurang optimal untuk perlindungan."; }
+            else { status = "Terlalu Basa"; emoji = "❌"; tip = "Merusak barrier kulit! Hindari untuk wajah."; }
+
+            document.getElementById('phStatusText').innerText = status;
+            document.getElementById('phEmoji').innerText = emoji;
+            document.getElementById('phTip').innerText = tip;
+        }
+
+        // ===== 4. ROUTINE BUILDER =====
+        function buildRoutine() {
+            let type = document.getElementById('routineType').value;
+            if(!type) { document.getElementById('routineBox').style.display = 'none'; return; }
+
+            let data = routineData[type];
+            let html = "";
+            data.forEach(step => {
+                html += `
+                    <div class="routine-step">
+                        <div style="font-size: 1.5rem;">${step.icon}</div>
+                        <div>
+                            <h5 style="font-weight: 600; margin: 0;">Step ${step.step}: ${step.title}</h5>
+                            <p style="font-size: 0.85rem; color: #6B7280; margin: 0;">${step.desc}</p>
+                        </div>
+                    </div>`;
+            });
+
+            document.getElementById('routineList').innerHTML = html;
+            document.getElementById('routineBox').style.display = 'block';
+        }
+
+        // ===== 5. INGREDIENT DICTIONARY =====
+        function loadDictionary() {
+            let html = "";
+            ingredients.forEach(ing => {
+                html += `
+                    <div class="dict-card" data-name="${ing.name.toLowerCase()}">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <h5 style="font-weight: 600; color: ${ing.textColor}; margin: 0;">${ing.name}</h5>
+                            <span style="font-size: 0.7rem; background: ${ing.color}; padding: 3px 10px; border-radius: 10px; color: ${ing.textColor};">Active</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: #555; margin-top: 5px;">${ing.desc}</p>
+                    </div>`;
+            });
+            document.getElementById('dictList').innerHTML = html;
+        }
+
+        function searchDict() {
+            let query = document.getElementById('dictSearch').value.toLowerCase();
+            document.querySelectorAll('.dict-card').forEach(card => {
+                let name = card.getAttribute('data-name');
+                card.style.display = name.includes(query) ? 'block' : 'none';
+            });
+        }
+
+        // ===== 6. PRODUCT BATTLE =====
+        function selectProduct(type) {
+            document.querySelectorAll('.product-card').forEach(c => c.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            let box = document.getElementById('compareBox');
+            if(type === 'good') {
+                box.innerHTML = `<div style="color: var(--accent-teal); font-weight:700;">Reaksi: Optimal ✅</div>
+                    <p style="font-size:0.85rem; color:#555; margin-top:8px;">pH 5.5 seimbang dengan kulit. <strong>Buffer Solution</strong> menjaga pH stabil. Hasil: Skin Barrier utuh.</p>`;
+            } else {
+                box.innerHTML = `<div style="color: #EF4444; font-weight:700;">Reaksi: Agresif ⚠️</div>
+                    <p style="font-size:0.85rem; color:#555; margin-top:8px;">pH 9 vs pH 5.5 kulit. <strong>Netralisasi Paksa</strong> surfaktan basa terhadap acid mantle. Hasil: Barrier rusak, kulit kering.</p>`;
+            }
+        }
+
+        // ===== 7. QUIZ =====
+        const qData = [
+            { q: "Koloid Emulsi dalam skincare adalah campuran...", o: ["Gas & Cairan", "Minyak & Air", "Padatan & Gas"], ans: 1 },
+            { q: "Fungsi larutan penyangga (buffer) dalam produk?", o: ["Mengharumkan produk", "Menjaga kestabilan pH", "Membuat busa"], ans: 1 },
+            { q: "Apa itu Acid Mantle?", o: ["Lapisan pelindung asam di kulit", "Jenis jerawat batu", "Bahan aktif skincare"], ans: 0 }
+        ];
+        let qIdx = 0;
+        let qScore = 0;
+
+        function loadQuiz() {
+            let data = qData[qIdx];
+            document.getElementById('qText').innerText = data.q;
+            let html = "";
+            data.o.forEach((txt, i) => {
+                html += `<button class="input-style" style="text-align:left; margin-bottom:10px; cursor:pointer;" onclick="checkQ(${i}, ${data.ans})">${txt}</button>`;
+            });
+            document.getElementById('qOpts').innerHTML = html;
+        }
+
+        function checkQ(u, c) {
+            if(u == c) qScore++;
+            qIdx++;
+            if(qIdx < qData.length) loadQuiz();
+            else showQuizRes();
+        }
+
+        function showQuizRes() {
+            document.getElementById('quizBox').classList.add('hidden');
+            document.getElementById('quizRes').classList.remove('hidden');
+            document.getElementById('scoreVal').innerText = qScore;
+            let msg = "Belajar lagi ya! 📚";
+            let emoji = "💪";
+            if(qScore == 3) { msg = "Sempurna! Kamu Calon Kimiawan! 🧪✨"; emoji = "🏆"; }
+            else if(qScore == 2) { msg = "Bagus! Pemahaman sudah baik. 👍"; emoji = "🎉"; }
+            document.getElementById('scoreMsg').innerText = msg;
+            document.getElementById('scoreEmoji').innerText = emoji;
+        }
+
+        function resetQuiz() {
+            qIdx = 0; qScore = 0;
+            document.getElementById('quizBox').classList.remove('hidden');
+            document.getElementById('quizRes').classList.add('hidden');
+            loadQuiz();
+        }
+
+        // Initialize
+        window.onload = function() {
+            loadAnalyzer();
+            loadIngredients();
+            loadDictionary();
+            loadQuiz();
+        };
+    </script>
+</body>
+</html>
